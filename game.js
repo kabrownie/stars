@@ -6,213 +6,222 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.2;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x050909);
-scene.fog = new THREE.FogExp2(0x050909, 0.018);
+scene.background = new THREE.Color(0x080d12);
+scene.fog = new THREE.Fog(0x080d12, 45, 175);
 
-const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 300);
-camera.position.set(0, 3, 22);
-camera.lookAt(0, -3.5, -12);
+const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 260);
+camera.position.set(0, 2.5, 23);
+camera.lookAt(0, -14, -22);
 
-scene.add(new THREE.HemisphereLight(0xaadfff, 0x07100e, 1.7));
-const keyLight = new THREE.DirectionalLight(0xc5fff5, 2.2);
-keyLight.position.set(-8, 12, 10);
-scene.add(keyLight);
+scene.add(new THREE.HemisphereLight(0xb5c9db, 0x10151c, 1.35));
+const moonLight = new THREE.DirectionalLight(0xc8e1ff, 1.6);
+moonLight.position.set(-7, 12, 8);
+scene.add(moonLight);
 
-const starGeo = new THREE.BufferGeometry();
-const starCount = 1500;
-const starPositions = new Float32Array(starCount * 3);
-for (let i = 0; i < starCount; i++) {
-  starPositions[i * 3] = (Math.random() - 0.5) * 180;
-  starPositions[i * 3 + 1] = (Math.random() - 0.5) * 100;
-  starPositions[i * 3 + 2] = -80 - Math.random() * 180;
+const roadY = -7.7;
+const road = new THREE.Mesh(
+  new THREE.PlaneGeometry(18, 210),
+  new THREE.MeshStandardMaterial({ color: 0x20262d, roughness: 0.92, metalness: 0.05 })
+);
+road.rotation.x = -Math.PI / 2;
+road.position.set(0, roadY, -72);
+scene.add(road);
+
+const shoulderMaterial = new THREE.MeshStandardMaterial({ color: 0x32383c, roughness: 1 });
+for (const x of [-10.5, 10.5]) {
+  const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(3, 210), shoulderMaterial);
+  shoulder.rotation.x = -Math.PI / 2;
+  shoulder.position.set(x, roadY + 0.015, -72);
+  scene.add(shoulder);
 }
-starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
-const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
-  color: 0xb9ddd7, size: 0.09, sizeAttenuation: true, transparent: true, opacity: 0.82
-}));
-scene.add(stars);
 
-function makeShip() {
-  const group = new THREE.Group();
-  const fuselage = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.42, 2.8, 6, 12),
-    new THREE.MeshStandardMaterial({ color: 0xd8e6e2, metalness: 0.55, roughness: 0.28 })
-  );
-  fuselage.rotation.x = Math.PI / 2;
-  fuselage.position.z = -0.1;
-  group.add(fuselage);
+const laneDashes = [];
+const dashMaterial = new THREE.MeshBasicMaterial({ color: 0xe7e6d9 });
+for (const x of [-2.7, 2.7]) {
+  for (let i = 0; i < 16; i++) {
+    const dash = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 4), dashMaterial);
+    dash.position.set(x, roadY + 0.035, -155 + i * 12);
+    scene.add(dash);
+    laneDashes.push(dash);
+  }
+}
 
-  const wings = new THREE.Mesh(
-    new THREE.BoxGeometry(4.4, 0.10, 0.75),
-    new THREE.MeshStandardMaterial({ color: 0x83aaa4, metalness: 0.62, roughness: 0.32 })
-  );
-  wings.position.z = 0.15;
-  wings.rotation.x = 0.02;
-  group.add(wings);
+const edgeLines = [];
+const edgeMaterial = new THREE.MeshBasicMaterial({ color: 0xf2cc6d });
+for (const x of [-8.35, 8.35]) {
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 210), edgeMaterial);
+  line.position.set(x, roadY + 0.04, -72);
+  scene.add(line);
+  edgeLines.push(line);
+}
 
-  const tail = new THREE.Mesh(
-    new THREE.BoxGeometry(1.5, 0.08, 0.55),
-    new THREE.MeshStandardMaterial({ color: 0x718d89, metalness: 0.65, roughness: 0.35 })
-  );
-  tail.position.z = 1.25;
-  group.add(tail);
+const roadsideLights = [];
+const postMaterial = new THREE.MeshStandardMaterial({ color: 0x66737b, metalness: 0.65, roughness: 0.36 });
+const lampMaterial = new THREE.MeshBasicMaterial({ color: 0xffdca0 });
+for (let i = 0; i < 14; i++) {
+  for (const side of [-1, 1]) {
+    const post = new THREE.Group();
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.07, 5.2, 8), postMaterial);
+    pole.position.y = 2.6;
+    post.add(pole);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 0.08), postMaterial);
+    arm.position.set(-side * 0.55, 5.1, 0);
+    post.add(arm);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 8), lampMaterial);
+    lamp.position.set(-side * 1.05, 5.03, 0);
+    post.add(lamp);
+    post.position.set(side * 9.5, roadY, -145 + i * 15);
+    scene.add(post);
+    roadsideLights.push(post);
+  }
+}
 
-  const rudder = new THREE.Mesh(
-    new THREE.BoxGeometry(0.08, 0.85, 0.55),
-    new THREE.MeshStandardMaterial({ color: 0x718d89, metalness: 0.65, roughness: 0.35 })
-  );
-  rudder.position.set(0, 0.35, 1.2);
-  group.add(rudder);
+function makeCar(color, isPlayer = false) {
+  const car = new THREE.Group();
+  const paint = new THREE.MeshStandardMaterial({
+    color,
+    metalness: 0.48,
+    roughness: 0.3
+  });
+  const trim = new THREE.MeshStandardMaterial({
+    color: isPlayer ? 0x8be4dc : 0x303a42,
+    metalness: 0.62,
+    roughness: 0.28
+  });
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0x172b37,
+    metalness: 0.55,
+    roughness: 0.16
+  });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x101316, roughness: 0.9 });
 
-  const cockpit = new THREE.Mesh(
-    new THREE.SphereGeometry(0.34, 16, 10),
-    new THREE.MeshStandardMaterial({ color: 0x65b8aa, emissive: 0x1b3f39, emissiveIntensity: 0.8, metalness: 0.7, roughness: 0.12 })
-  );
-  cockpit.scale.set(1, 0.55, 1.2);
-  cockpit.position.set(0, 0.32, -0.65);
-  group.add(cockpit);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.66, 3.75), paint);
+  body.position.y = 0.28;
+  car.add(body);
 
-  for (const x of [-1.05, 1.05]) {
-    const engine = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.19, 0.5, 12),
-      new THREE.MeshStandardMaterial({ color: 0x526a67, metalness: 0.7, roughness: 0.25 })
-    );
-    engine.rotation.x = Math.PI / 2;
-    engine.position.set(x, -0.04, 0.55);
-    group.add(engine);
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.2, 1.1), paint);
+  hood.position.set(0, 0.68, -1.05);
+  car.add(hood);
+
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.83, 1.82), trim);
+  cabin.position.set(0, 0.92, 0.22);
+  car.add(cabin);
+
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.58, 0.08), glass);
+  windshield.position.set(0, 1.02, -0.55);
+  windshield.rotation.x = -0.22;
+  car.add(windshield);
+
+  const rearWindow = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.52, 0.08), glass);
+  rearWindow.position.set(0, 1.02, 1.02);
+  rearWindow.rotation.x = 0.22;
+  car.add(rearWindow);
+
+  for (const x of [-1.0, 1.0]) {
+    for (const z of [-1.15, 1.15]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.24, 16), rubber);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.position.set(x, -0.05, z);
+      car.add(wheel);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.25, 12), trim);
+      hub.rotation.z = Math.PI / 2;
+      hub.position.set(x, -0.05, z);
+      car.add(hub);
+    }
   }
 
-  group.position.set(0, -4.5, 10);
-  group.scale.setScalar(1.35);
-  return group;
-}
-const ship = makeShip();
-scene.add(ship);
+  for (const x of [-0.66, 0.66]) {
+    const headlight = new THREE.Mesh(
+      new THREE.BoxGeometry(0.36, 0.17, 0.06),
+      new THREE.MeshBasicMaterial({ color: isPlayer ? 0xcafff4 : 0xfff0cf })
+    );
+    headlight.position.set(x, 0.39, -1.91);
+    car.add(headlight);
 
-const ringGroup = new THREE.Group();
-for (let i = 0; i < 14; i++) {
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(8 + i * 4.2, 8.025 + i * 4.2, 96),
-    new THREE.MeshBasicMaterial({ color: 0x29433f, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
-  );
-  ring.position.z = -58 - i * 5;
-  ringGroup.add(ring);
-}
-scene.add(ringGroup);
+    const taillight = new THREE.Mesh(
+      new THREE.BoxGeometry(0.34, 0.17, 0.06),
+      new THREE.MeshBasicMaterial({ color: 0xff453d })
+    );
+    taillight.position.set(x, 0.4, 1.91);
+    car.add(taillight);
+  }
 
-const collectibles = [];
-const hazards = [];
-const pulses = [];
-let score = 0;
+  if (isPlayer) {
+    const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.12, 0.25), trim);
+    spoiler.position.set(0, 0.78, 1.66);
+    car.add(spoiler);
+  }
+
+  return car;
+}
+
+const player = makeCar(0x167f83, true);
+player.position.set(0, roadY + 0.48, 10);
+player.scale.setScalar(1.15);
+scene.add(player);
+
+const traffic = [];
+const trafficColors = [0xc74336, 0x3e668d, 0xd5a343, 0x606f70, 0x7d638b, 0xe5e4d7];
+const lanePositions = [-5.4, 0, 5.4];
 let lives = 2;
 let sector = 1;
-let collected = 0;
-let targetCollected = 12;
 let playing = false;
-let speed = 0.18;
-let muted = false;
+let speedKmh = 90;
 let targetX = 0;
-let flightDistance = 0;
-let formationTimer = 0;
-let targetY = -4.5;
+let distance = 0;
+let velocityX = 0;
+let invulnerability = 0;
+let spawnTimer = 0;
+let muted = false;
 
 const scoreEl = document.getElementById("score");
-const levelEl = document.getElementById("level");
+const speedEl = document.getElementById("level");
 const livesEls = [...document.querySelectorAll("#lives span")];
 const objectiveText = document.getElementById("objectiveText");
 
-function makeStar() {
-  const shape = new THREE.Shape();
-  for (let i = 0; i < 10; i++) {
-    const radius = i % 2 === 0 ? 0.48 : 0.19;
-    const angle = i * Math.PI / 5 - Math.PI / 2;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    i === 0 ? shape.moveTo(x, y) : shape.lineTo(x, y);
-  }
-  shape.closePath();
-  const star = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false }),
-    new THREE.MeshStandardMaterial({ color: 0x9ee8d7, emissive: 0x3c9b88, emissiveIntensity: 1.8, metalness: 0.2, roughness: 0.2 })
-  );
-  star.rotation.z = Math.random() * 0.5;
-  star.scale.setScalar(0.75 + Math.random() * 0.45);
-  return star;
-}
-
-function spawnCollectible() {
-  const star = makeStar();
-  star.position.set((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 5 - 1, -40);
-  scene.add(star);
-  collectibles.push(star);
-}
-
-function spawnHazard() {
-  const hazard = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.75 + Math.random() * 0.8, 1),
-    new THREE.MeshStandardMaterial({ color: 0x26302f, metalness: 0.72, roughness: 0.48 })
-  );
-  hazard.position.set((Math.random() - 0.5) * 18, (Math.random() - 0.5) * 7 - 1, -45);
-  hazard.userData.spin = new THREE.Vector3(Math.random(), Math.random(), Math.random());
-  scene.add(hazard);
-  hazards.push(hazard);
-}
-
-function makePulse() {
-  const pulse = new THREE.Mesh(
-    new THREE.TorusGeometry(0.8, 0.025, 8, 48),
-    new THREE.MeshBasicMaterial({ color: 0xbaffef, transparent: true, opacity: 0.9 })
-  );
-  pulse.position.copy(ship.position);
-  pulse.position.z -= 0.5;
-  scene.add(pulse);
-  pulses.push({ mesh: pulse, life: 1 });
-  return pulse;
-}
-
-function playTone(freq, duration = 0.08) {
+function playTone(freq, duration = 0.1) {
   if (muted) return;
   try {
-    const ctx = playTone.ctx || (playTone.ctx = new AudioContext());
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.frequency.value = freq;
-    osc.type = "sine";
-    gain.gain.setValueAtTime(0.06, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
+    const context = playTone.context || (playTone.context = new AudioContext());
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.frequency.value = freq;
+    oscillator.type = "sine";
+    gain.gain.setValueAtTime(0.06, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + duration);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + duration);
   } catch (_) {}
 }
 
-function resetGame() {
-  score = 0;
-  lives = 2;
-  sector = 1;
-  collected = 0;
-  targetCollected = 12;
-  speed = 0.18;
-  targetX = 0;
-  flightDistance = 0;
-  formationTimer = 0;
-  targetY = -4.5;
-  ship.position.set(0, -4.5, 10);
-  ship.scale.setScalar(1.35);
-  [...collectibles, ...hazards].forEach(item => scene.remove(item));
-  collectibles.length = 0;
-  hazards.length = 0;
-  updateHud();
+function updateHud() {
+  scoreEl.textContent = String(Math.floor(distance)).padStart(6, "0");
+  speedEl.textContent = String(Math.round(speedKmh)).padStart(3, "0");
+  objectiveText.textContent = "Avoid traffic";
+  livesEls.forEach((el, i) => el.classList.toggle("empty", i >= lives));
 }
 
-function updateHud() {
-  scoreEl.textContent = String(score).padStart(6, "0");
-  levelEl.textContent = String(sector).padStart(2, "0");
-  objectiveText.textContent = "Avoid incoming stars";
-  livesEls.forEach((el, i) => el.classList.toggle("empty", i >= lives));
+function resetGame() {
+  distance = 0;
+  lives = 2;
+  sector = 1;
+  speedKmh = 90;
+  targetX = 0;
+  velocityX = 0;
+  invulnerability = 0;
+  spawnTimer = 0;
+  player.visible = true;
+  player.position.set(0, roadY + 0.48, 10);
+  player.rotation.set(0, 0, 0);
+  traffic.forEach(({ car }) => scene.remove(car));
+  traffic.length = 0;
+  spawnTraffic();
+  spawnTimer = 0.45;
+  updateHud();
 }
 
 function startGame() {
@@ -220,158 +229,146 @@ function startGame() {
   playing = true;
   document.getElementById("startScreen").classList.remove("visible");
   document.getElementById("gameOver").classList.remove("visible");
-  playTone(220, 0.18);
+  playTone(220, 0.16);
 }
 
 document.getElementById("startButton").addEventListener("click", startGame);
 document.getElementById("restartButton").addEventListener("click", startGame);
-document.getElementById("soundButton").addEventListener("click", e => {
+document.getElementById("soundButton").addEventListener("click", event => {
   muted = !muted;
-  e.currentTarget.classList.toggle("muted", muted);
+  event.currentTarget.classList.toggle("muted", muted);
 });
 
 const keys = {};
-addEventListener("keydown", e => {
-  keys[e.code] = true;
-  if (e.code === "Space" && playing) {
-    e.preventDefault();
-    makePulse();
-    playTone(130, 0.16);
+addEventListener("keydown", event => {
+  keys[event.code] = true;
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(event.code)) {
+    event.preventDefault();
   }
 });
-addEventListener("keyup", e => keys[e.code] = false);
-
-canvas.addEventListener("pointermove", e => {
-  if (!playing) return;
-  targetX = ((e.clientX / innerWidth) * 2 - 1) * 9;
-  targetY = ((1 - e.clientY / innerHeight) * 2 - 1) * 5 - 1;
+addEventListener("keyup", event => {
+  keys[event.code] = false;
 });
-canvas.addEventListener("pointerdown", e => {
-  if (!playing) return;
-  makePulse();
-  playTone(130, 0.16);
+
+canvas.addEventListener("pointermove", event => {
+  if (playing) targetX = ((event.clientX / innerWidth) * 2 - 1) * 6.5;
 });
 
 function endGame() {
   playing = false;
-  document.getElementById("finalScore").textContent = String(score).padStart(6, "0");
+  document.getElementById("finalScore").textContent = String(Math.floor(distance)).padStart(6, "0");
   document.getElementById("gameOver").classList.add("visible");
 }
 
-let spawnStarTimer = 0;
-let spawnHazardTimer = 0;
+function spawnTraffic() {
+  const lane = Math.floor(Math.random() * lanePositions.length);
+  const car = makeCar(trafficColors[Math.floor(Math.random() * trafficColors.length)]);
+  car.position.set(lanePositions[lane], roadY + 0.48, -44);
+  car.scale.setScalar(0.96 + Math.random() * 0.12);
+  scene.add(car);
+  traffic.push({
+    car,
+    relativeSpeed: 0.45 + Math.random() * 0.12 + Math.min(sector * 0.015, 0.22)
+  });
+}
+
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
-  const delta = Math.min(clock.getDelta(), 0.035);
+  const delta = Math.min(clock.getDelta(), 0.04);
   const time = clock.elapsedTime;
 
-  stars.position.z += playing ? speed * 0.4 : 0.015;
-  if (stars.position.z > 45) stars.position.z = 0;
-  ringGroup.children.forEach(ring => {
-    ring.position.z += playing ? speed : 0.005;
-    if (ring.position.z > 20) ring.position.z -= 95;
-  });
-
   if (playing) {
-    flightDistance += delta * 42 * (1 + sector * 0.08);
-    const nextSector = Math.floor(flightDistance / 900) + 1;
-    if (nextSector !== sector) {
+    const accelerating = keys.KeyW || keys.ArrowUp;
+    const braking = keys.KeyS || keys.ArrowDown;
+    if (accelerating) speedKmh = Math.min(180, speedKmh + 42 * delta);
+    else if (braking) speedKmh = Math.max(55, speedKmh - 68 * delta);
+    else speedKmh = THREE.MathUtils.damp(speedKmh, 90 + (sector - 1) * 5, 0.12, delta);
+
+    const roadSpeed = speedKmh / 3.6;
+    distance += roadSpeed * delta;
+    const nextSector = Math.floor(distance / 350) + 1;
+    if (nextSector > sector) {
       sector = nextSector;
-      speed = 0.18 + (sector - 1) * 0.055;
       const flash = document.getElementById("sectorFlash");
-      flash.textContent = `SECTOR ${String(sector).padStart(2, "0")}`;
+      flash.textContent = `TRAFFIC ${String(sector).padStart(2, "0")}`;
       flash.classList.remove("animate");
       void flash.offsetWidth;
       flash.classList.add("animate");
-      playTone(660, 0.3);
-      updateHud();
+      playTone(540, 0.24);
     }
-    score = Math.floor(flightDistance);
+
+    const left = keys.KeyA || keys.ArrowLeft;
+    const right = keys.KeyD || keys.ArrowRight;
+    const steering = Number(right) - Number(left);
+    const pointerSteering = THREE.MathUtils.clamp((targetX - player.position.x) * 0.75, -1, 1);
+    const input = steering || pointerSteering;
+    velocityX = (velocityX + input * 20 * delta) * Math.exp(-3.1 * delta);
+    velocityX = THREE.MathUtils.clamp(velocityX, -8, 8);
+    player.position.x += velocityX * delta;
+
+    const roadEdge = 7.15;
+    if (player.position.x < -roadEdge || player.position.x > roadEdge) {
+      player.position.x = THREE.MathUtils.clamp(player.position.x, -roadEdge, roadEdge);
+      velocityX *= -0.45;
+    }
+    player.rotation.z = THREE.MathUtils.damp(player.rotation.z, -velocityX * 0.055, 5, delta);
+    player.rotation.y = THREE.MathUtils.damp(player.rotation.y, -velocityX * 0.025, 5, delta);
+
+    for (const dash of laneDashes) {
+      dash.position.z += roadSpeed * delta;
+      if (dash.position.z > 18) dash.position.z -= 192;
+    }
+    for (const light of roadsideLights) {
+      light.position.z += roadSpeed * delta;
+      if (light.position.z > 24) light.position.z -= 210;
+    }
+
+    spawnTimer += delta;
+    const spawnInterval = Math.max(0.55, 1.3 - (sector - 1) * 0.07);
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      spawnTraffic();
+    }
+
+    for (let i = traffic.length - 1; i >= 0; i--) {
+      const item = traffic[i];
+      const otherCar = item.car;
+      otherCar.position.z += roadSpeed * item.relativeSpeed * delta;
+      otherCar.rotation.y = Math.sin(time + i) * 0.015;
+      const dx = otherCar.position.x - player.position.x;
+      const dz = otherCar.position.z - player.position.z;
+
+      if (invulnerability <= 0 && Math.abs(dx) < 1.8 && Math.abs(dz) < 3.5) {
+        scene.remove(otherCar);
+        traffic.splice(i, 1);
+        lives--;
+        invulnerability = 1.2;
+        velocityX += (dx === 0 ? (Math.random() < 0.5 ? -1 : 1) : -Math.sign(dx)) * 6;
+        velocityX = THREE.MathUtils.clamp(velocityX, -8, 8);
+        player.visible = false;
+        updateHud();
+        playTone(75, 0.3);
+        if (lives <= 0) endGame();
+        continue;
+      }
+
+      if (otherCar.position.z > 20) {
+        scene.remove(otherCar);
+        traffic.splice(i, 1);
+      }
+    }
+
+    if (invulnerability > 0) {
+      invulnerability = Math.max(0, invulnerability - delta);
+      player.visible = invulnerability === 0 || Math.floor(time * 14) % 2 === 0;
+    }
     updateHud();
-
-    if (keys.ArrowLeft || keys.KeyA) targetX -= 0.22;
-    if (keys.ArrowRight || keys.KeyD) targetX += 0.22;
-    if (keys.ArrowUp || keys.KeyW) targetY += 0.20;
-    if (keys.ArrowDown || keys.KeyS) targetY -= 0.20;
-    targetX = THREE.MathUtils.clamp(targetX, -9, 9);
-    targetY = THREE.MathUtils.clamp(targetY, -7, 4);
-    ship.position.x = THREE.MathUtils.lerp(ship.position.x, targetX, 0.09);
-    ship.position.y = THREE.MathUtils.lerp(ship.position.y, targetY, 0.11);
-    ship.rotation.z = THREE.MathUtils.lerp(ship.rotation.z, -(ship.position.x - targetX) * 0.02, 0.1);
-
-    spawnStarTimer += delta;
-    spawnHazardTimer += delta;
-    if (spawnStarTimer > Math.max(0.28, 0.72 - sector * 0.045)) {
-      spawnStarTimer = 0;
-      spawnHazard();
-      if (sector >= 2 && Math.random() > 0.42) spawnHazard();
-      if (sector >= 4 && Math.random() > 0.58) spawnHazard();
-    }
-    if (spawnHazardTimer > Math.max(0.7, 1.35 - sector * 0.07)) {
-      spawnHazardTimer = 0;
-      const burstCount = Math.min(2 + sector, 5);
-      for (let i = 0; i < burstCount; i++) spawnHazard();
-    }
-
-    collectibles.forEach((star, i) => {
-      star.position.z += speed * 3.4;
-      star.rotation.z += delta * 1.2;
-      star.rotation.y += delta * 0.8;
-      const dx = star.position.x - ship.position.x;
-      const dy = star.position.y - ship.position.y;
-      const dz = star.position.z - ship.position.z;
-      if (Math.sqrt(dx * dx + dy * dy + dz * dz) < 1.35) {
-        scene.remove(star);
-        collectibles.splice(i, 1);
-        lives--;
-        playTone(90, 0.25);
-        updateHud();
-        ship.scale.setScalar(0.75);
-        setTimeout(() => ship.scale.setScalar(1.35), 180);
-        if (lives <= 0) endGame();
-      } else if (star.position.z > 16) {
-        scene.remove(star);
-        collectibles.splice(i, 1);
-      }
-    });
-
-    hazards.forEach((hazard, i) => {
-      hazard.position.z += speed * 3.1;
-      hazard.rotation.x += hazard.userData.spin.x * delta;
-      hazard.rotation.y += hazard.userData.spin.y * delta;
-      const dx = hazard.position.x - ship.position.x;
-      const dy = hazard.position.y - ship.position.y;
-      const dz = hazard.position.z - ship.position.z;
-      if (Math.sqrt(dx * dx + dy * dy + dz * dz) < 1.55) {
-        scene.remove(hazard);
-        hazards.splice(i, 1);
-        lives--;
-        updateHud();
-        playTone(90, 0.25);
-        ship.scale.setScalar(0.75);
-        setTimeout(() => ship.scale.setScalar(1.35), 160);
-        if (lives <= 0) endGame();
-      } else if (hazard.position.z > 16) {
-        scene.remove(hazard);
-        hazards.splice(i, 1);
-      }
-    });
-
-    pulses.forEach((pulse, i) => {
-      pulse.life -= delta * 1.2;
-      pulse.mesh.scale.setScalar(1 + (1 - pulse.life) * 8);
-      pulse.mesh.material.opacity = pulse.life * 0.9;
-      if (pulse.life <= 0) {
-        scene.remove(pulse.mesh);
-        pulses.splice(i, 1);
-      }
-    });
   }
 
-  camera.position.x = THREE.MathUtils.lerp(camera.position.x, ship.position.x * 0.12, 0.025);
-  camera.lookAt(ship.position.x * 0.08, -1, -12);
+  camera.position.x = THREE.MathUtils.damp(camera.position.x, player.position.x * 0.15, 1.8, delta);
+  camera.lookAt(player.position.x * 0.08, -14, -22);
   renderer.render(scene, camera);
 }
 

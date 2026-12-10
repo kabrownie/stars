@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Starwing — Plane Flight</title>
+    <title>Night Drive — Highway Run</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
         <span class="brand-mark" aria-hidden="true">
           <i></i><i></i><i></i><i></i>
         </span>
-        <span>STARWING</span>
+        <span>NIGHT DRIVE</span>
       </div>
       <button id="soundButton" class="icon-button" aria-label="Toggle sound">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.8 8.5H3.5v7h3.3L11 19V5Zm4.2 3.1a5.5 5.5 0 0 1 0 7.8M17.8 5.5a9 9 0 0 1 0 13" /></svg>
@@ -30,14 +30,14 @@
         <strong id="score">000000</strong>
       </section>
       <section class="level-panel" aria-label="Level">
-        <span class="eyebrow">SECTOR</span>
-        <strong id="level">01</strong>
+        <span class="eyebrow">SPEED / KMH</span>
+        <strong id="level">090</strong>
       </section>
     </main>
 
     <div class="objective" id="objective">
       <span class="objective-dot"></span>
-      <span id="objectiveText">Avoid incoming stars</span>
+      <span id="objectiveText">Avoid traffic</span>
     </div>
 
     <div class="lives" id="lives" aria-label="Lives">
@@ -46,33 +46,34 @@
 
     <section id="startScreen" class="overlay visible">
       <div class="title-block">
-        <p class="kicker">FLIGHT ARCHIVE / 001</p>
-        <h1>STAR<br /><em>WING</em></h1>
-        <p class="subtitle">Thread the stars. Keep flying.</p>
+        <p class="kicker">HIGHWAY RUN / 001</p>
+        <h1>NIGHT<br /><em>DRIVE</em></h1>
+        <p class="subtitle">Hold your lane. Watch the road.</p>
       </div>
       <button id="startButton" class="primary-button">
         <span>BEGIN JOURNEY</span>
         <b aria-hidden="true">↗</b>
       </button>
       <div class="controls">
-        <span><kbd>A</kbd><kbd>D</kbd> MOVE</span>
-        <span><kbd>SPACE</kbd> PULSE</span>
+        <span><kbd>A</kbd><kbd>D</kbd> STEER</span>
+        <span><kbd>W</kbd> ACCELERATE <kbd>S</kbd> BRAKE</span>
+        <span>MOUSE STEER</span>
       </div>
     </section>
 
     <section id="gameOver" class="overlay game-over">
       <div class="title-block">
-        <p class="kicker">SIGNAL LOST</p>
-        <h2>DRIFTING<br /><em>HOME</em></h2>
-        <p class="subtitle">Final luminance <b id="finalScore">000000</b></p>
+        <p class="kicker">COLLISION</p>
+        <h2>RUN<br /><em>OVER</em></h2>
+        <p class="subtitle">Distance <b id="finalScore">000000</b> m</p>
       </div>
       <button id="restartButton" class="primary-button">
-        <span>TRY AGAIN</span>
+        <span>DRIVE AGAIN</span>
         <b aria-hidden="true">↗</b>
       </button>
     </section>
 
-    <div id="sectorFlash" class="sector-flash">SECTOR 02</div>
+    <div id="sectorFlash" class="sector-flash">SPEED UP</div>
     <script type="importmap">
       {
         "imports": {
