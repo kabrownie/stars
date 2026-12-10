@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Starwing — Plane Flight</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span>STARWING</span>
+      </div>
+      <button id="soundButton" class="icon-button" aria-label="Toggle sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6.8 8.5H3.5v7h3.3L11 19V5Zm4.2 3.1a5.5 5.5 0 0 1 0 7.8M17.8 5.5a9 9 0 0 1 0 13" /></svg>
+      </button>
+    </header>
+
+    <main class="hud">
+      <section class="score-panel" aria-label="Score">
+        <span class="eyebrow">DISTANCE</span>
+        <strong id="score">000000</strong>
+      </section>
+      <section class="level-panel" aria-label="Level">
+        <span class="eyebrow">SECTOR</span>
+        <strong id="level">01</strong>
+      </section>
+    </main>
+
+    <div class="objective" id="objective">
+      <span class="objective-dot"></span>
+      <span id="objectiveText">Avoid incoming stars</span>
+    </div>
+
+    <div class="lives" id="lives" aria-label="Lives">
+      <span></span><span></span>
+    </div>
+
+    <section id="startScreen" class="overlay visible">
+      <div class="title-block">
+        <p class="kicker">FLIGHT ARCHIVE / 001</p>
+        <h1>STAR<br /><em>WING</em></h1>
+        <p class="subtitle">Thread the stars. Keep flying.</p>
+      </div>
+      <button id="startButton" class="primary-button">
+        <span>BEGIN JOURNEY</span>
+        <b aria-hidden="true">↗</b>
+      </button>
+      <div class="controls">
+        <span><kbd>A</kbd><kbd>D</kbd> MOVE</span>
+        <span><kbd>SPACE</kbd> PULSE</span>
+      </div>
+    </section>
+
+    <section id="gameOver" class="overlay game-over">
+      <div class="title-block">
+        <p class="kicker">SIGNAL LOST</p>
+        <h2>DRIFTING<br /><em>HOME</em></h2>
+        <p class="subtitle">Final luminance <b id="finalScore">000000</b></p>
+      </div>
+      <button id="restartButton" class="primary-button">
+        <span>TRY AGAIN</span>
+        <b aria-hidden="true">↗</b>
+      </button>
+    </section>
+
+    <div id="sectorFlash" class="sector-flash">SECTOR 02</div>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
